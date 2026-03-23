@@ -1,2 +1,4 @@
 .zig-cache
 zig-out
+header_dump_cpp/build
+fn_dump
