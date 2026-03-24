@@ -19,6 +19,9 @@
 #include <utility>
 #include <vector>
 
+// INFO: This tool is completely vibed as C++ API wrangling was not the study subject.
+// I own up to whatever it does and will accept issues concerning it
+
 using namespace clang;
 using namespace clang::tooling;
 
