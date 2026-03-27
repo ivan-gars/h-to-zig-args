@@ -7,7 +7,7 @@ const alloc_main = @import("main_allocator.zig");
 // OUT =======================================================================
 pub fn find_fn_bounds(search_buf: []const u8, start: usize) ?types.Bounds {
     const SEARCH_TERM_START = "fn ";
-    const SEARCH_TERM_HOME = "arg_";
+    const SEARCH_TERM_HOME = "(arg_";
     const SEARCH_TERM_END = "}";
 
     const index_home = std.mem.indexOf(
@@ -161,15 +161,32 @@ pub fn get_named_argument(search_buf: []const u8, bounds: types.Bounds) ?types.B
     ) orelse return null;
     const index_start: usize = index_pre + HOMING_STR.len + bounds.start;
 
-    var index_end: usize = 1;
+    var index_end: usize = 0;
     while (true) {
         if (index_start + index_end > search_buf.len) {
-            std.debug.print("[WARN] Weird arg in {s}\n\n", .{search_buf});
+            std.debug.print(
+                "[WARN] Weird arg in {s}\n ",
+                .{
+                    search_buf[bounds.start..bounds.end],
+                },
+            );
+            std.debug.print("start:{d}, end:{d}, pre:{d}\n\n", .{
+                index_start,
+                index_end,
+                index_pre,
+            });
             @panic("[PANIC] header dump argument is cut off at buffer!");
         }
         if (utils.isSeparator(search_buf[index_start + index_end])) {
-            if (index_end <= 1) {
-                std.debug.print("[WARN] Weird arg_ in {s}\n\n", .{search_buf});
+            if (index_end < 1) {
+                std.debug.print("[WARN] Weird arg_ in {s}\n\n", .{
+                    search_buf[bounds.start..bounds.end],
+                });
+                std.debug.print("start:{d}, end:{d}, pre:{d}\n\n", .{
+                    index_start,
+                    index_end,
+                    index_pre,
+                });
                 @panic("[PANIC] arg_ argument end does not conform to expectations!");
             }
             break;
